@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Stream Wallet</title>
+
+<style>
+:root {
+  --bg:#080b12;
+  --panel:#111827;
+  --panel2:#19243a;
+  --red:#a51d35;
+  --red2:#d52d4b;
+  --text:#f5f6fa;
+  --muted:#9aa5b8;
+  --border:#263146;
+}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Tahoma,sans-serif;
+  min-height:100vh;
+}
+header {
+  padding:17px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+  background:#0b101b;
+  border-bottom:1px solid var(--border);
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:22px;
+  font-weight:bold;
+}
+.logo {
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#8f152e,#d52d4b);
+  font-size:23px;
+}
+.header-tools {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+select {
+  background:var(--panel);
+  color:white;
+  border:1px solid var(--border);
+  padding:11px 14px;
+  border-radius:10px;
+  font-size:14px;
+  max-width:190px;
+  outline:none;
+}
+.status {
+  color:#f0a7b3;
+  font-size:12px;
+  border:1px solid #632536;
+  border-radius:20px;
+  padding:8px 12px;
+}
+main {
+  max-width:1150px;
+  width:90%;
+  margin:35px auto;
+}
+.welcome {
+  margin-bottom:25px;
+}
+.welcome h1 {
+  font-size:27px;
+  margin-bottom:10px;
+}
+.welcome p {
+  color:var(--muted);
+  line-height:1.9;
+}
+.balance-card {
+  background:linear-gradient(120deg,#19243a,#101827 65%,#421725);
+  border:1px solid #34415a;
+  border-radius:22px;
+  padding:28px;
+  margin-bottom:25px;
+}
+.balance-label {
+  color:#c4ccda;
+  font-size:14px;
+}
+.balance {
+  font-size:clamp(32px,6vw,45px);
+  font-weight:bold;
+  margin:18px 0 10px;
+}
+.currency {
+  font-size:17px;
+  color:#c4ccda;
+}
+.demo-note {
+  display:inline-block;
+  margin-top:12px;
+  color:#ffd2da;
+  background:#511b2b;
+  border-radius:8px;
+  padding:8px 11px;
+  font-size:12px;
+}
+.section-title {
+  font-size:19px;
+  margin:28px 0 16px;
+}
+.actions {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+.action {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:21px 10px;
+  border-radius:15px;
+  text-align:center;
+  transition:.2s;
+}
+.action:hover {
+  border-color:var(--red2);
+  transform:translateY(-3px);
+}
+.action-icon {
+  font-size:27px;
+  margin-bottom:12px;
+}
+.action h3 {
+  font-size:14px;
+  margin-bottom:7px;
+}
+.action p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+}
+.content-grid {
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:18px;
+  margin-top:25px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:22px;
+}
+.panel h2 {
+  font-size:17px;
+  margin-bottom:18px;
+}
+.transaction {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+  gap:12px;
+}
+.transaction:last-child {
+  border-bottom:none;
+}
+.transaction-name {
+  font-size:13px;
+}
+.transaction-date {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:6px;
+}
+.empty {
+  color:var(--muted);
+  font-size:13px;
+  line-height:2;
+}
+.notice {
+  background:#24151d;
+  border:1px solid #633044;
+  border-radius:14px;
+  padding:18px;
+  margin-top:22px;
+  color:#f0c7d0;
+  font-size:12px;
+  line-height:2;
+}
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:28px 15px;
+  border-top:1px solid var(--border);
+  margin-top:45px;
+  font-size:12px;
+  line-height:2;
+}
+@media(max-width:700px) {
+  header {
+    padding:14px 4%;
+  }
+  .brand {
+    font-size:19px;
+  }
+  main {
+    width:92%;
+    margin-top:25px;
+  }
+  .actions {
+    grid-template-columns:repeat(2,1fr);
+  }
+  .content-grid {
+    grid-template-columns:1fr;
+  }
+  .balance-card {
+    padding:23px;
+  }
+  .status {
+    display:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <span>Stream Wallet</span>
+  </div>
+
+  <div class="header-tools">
+    <select id="language" aria-label="Choose language">
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="it">🇮🇹 Italiano</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="pt">🇵🇹 Português</option>
+    </select>
+    <div class="status" data-t="demo">واجهة تجريبية</div>
+  </div>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h1 data-t="welcome">مرحباً بك في Stream Wallet</h1>
+    <p data-t="intro">منصة رقمية تجريبية لاستعراض خدمات المحفظة والمدفوعات الإلكترونية.</p>
+  </section>
+
+  <section class="balance-card">
+    <div class="balance-label" data-t="balanceLabel">الرصيد المتاح في العرض التجريبي</div>
+    <div class="balance">
+      0.00 <span class="currency">EGP</span>
+    </div>
+    <div class="balance-label" data-t="currencyName">جنيه مصري</div>
+    <div class="demo-note" data-t="demoBalance">بيانات تجريبية — لا يوجد رصيد مالي حقيقي</div>
+  </section>
+
+  <h2 class="section-title" data-t="services">الخدمات الرقمية</h2>
+
+  <section class="actions">
+
+    <div class="action">
+      <div class="action-icon">↗️</div>
+      <h3 data-t="transfer">تحويل الأموال</h3>
+      <p data-t="transferDesc">عرض خدمة التحويل</p>
+    </div>
+
+    <div class="action">
+      <div class="action-icon">💳</div>
+      <h3 data-t="payments">المدفوعات</h3>
+      <p data-t="paymentsDesc">خدمات الدفع الإلكتروني</p>
+    </div>
+
+    <div class="action">
+      <div class="action-icon">📱</div>
+      <h3 data-t="recharge">شحن الرصيد</h3>
+      <p data-t="rechargeDesc">خدمات شحن تجريبية</p>
+    </div>
+
+    <div class="action">
+      <div class="action-icon">📊</div>
+      <h3 data-t="reports">التقارير</h3>
+      <p data-t="reportsDesc">متابعة العمليات</p>
+    </div>
+
+  </section>
+
+  <section class="content-grid">
+
+    <div class="panel">
+      <h2 data-t="recent">آخر العمليات</h2>
+      <p class="empty" data-t="noTransactions">
+        لا توجد عمليات مالية مسجلة حالياً.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2 data-t="walletServices">خدمات المحفظة</h2>
+
+      <div class="transaction">
+        <div>
+          <div class="transaction-name" data-t="account">إدارة الحساب</div>
+          <div class="transaction-date" data-t="future">خدمة مستقبلية</div>
+        </div>
+        <div>›</div>
+      </div>
+
+      <div class="transaction">
+        <div>
+          <div class="transaction-name" data-t="support">الدعم الفني</div>
+          <div class="transaction-date" data-t="help">مركز المساعدة</div>
+        </div>
+        <div>›</div>
+      </div>
+
+      <div class="transaction">
+        <div>
+          <div class="transaction-name" data-t="security">الأمان والخصوصية</div>
+          <div class="transaction-date" data-t="protection">معلومات الحماية</div>
+        </div>
+        <div>›</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="notice">
+    <strong data-t="important">تنبيه مهم:</strong>
+    <span data-t="disclaimer">
+      هذه واجهة تجريبية فقط. لا تنفذ تحويلات أو مدفوعات مالية حقيقية،
+      ولا تمثل بنكاً أو مؤسسة مالية أو مزود دفع مرخصاً.
+      لا تدخل بيانات بطاقاتك أو حساباتك المصرفية في هذه النسخة.
+      تفعيل الخدمات المالية الفعلية يتطلب التعاقد مع مزود دفع مرخص
+      واستكمال الموافقات والمتطلبات القانونية اللازمة.
+    </span>
+  </section>
+
+</main>
+
+<footer>
+  <div data-t="copyright">Stream Wallet © 2026</div>
+  <div data-t="independent">واجهة مستقلة للتعريف بالخدمات الرقمية وإدارة المحفظة.</div>
+  <div data-t="relationship">لا توجد شراكة أو علاقة اعتماد رسمية معلنة مع Meta أو أي بنك.</div>
+</footer>
+
+<script>
+const translations = {
+ar: {
+demo:"واجهة تجريبية",
+welcome:"مرحباً بك في Stream Wallet",
+intro:"منصة رقمية تجريبية لاستعراض خدمات المحفظة والمدفوعات الإلكترونية.",
+balanceLabel:"الرصيد المتاح في العرض التجريبي",
+currencyName:"جنيه مصري",
+demoBalance:"بيانات تجريبية — لا يوجد رصيد مالي حقيقي",
+services:"الخدمات الرقمية",
+transfer:"تحويل الأموال",
+transferDesc:"عرض خدمة التحويل",
+payments:"المدفوعات",
+paymentsDesc:"خدمات الدفع الإلكتروني",
+recharge:"شحن الرصيد",
+rechargeDesc:"خدمات شحن تجريبية",
+reports:"التقارير",
+reportsDesc:"متابعة العمليات",
+recent:"آخر العمليات",
+noTransactions:"لا توجد عمليات مالية مسجلة حالياً. ستظهر العمليات بعد ربط المنصة بمزود دفع مرخص.",
+walletServices:"خدمات المحفظة",
+account:"إدارة الحساب",
+future:"خدمة مستقبلية",
+support:"الدعم الفني",
+help:"مركز المساعدة",
+security:"الأمان والخصوصية",
+protection:"معلومات الحماية",
+important:"تنبيه مهم:",
+disclaimer:"هذه واجهة تجريبية فقط. لا تنفذ تحويلات أو مدفوعات مالية حقيقية، ولا تمثل بنكاً أو مؤسسة مالية أو مزود دفع مرخصاً. لا تدخل بيانات بطاقاتك أو حساباتك المصرفية في هذه النسخة. الخدمات المالية الفعلية تتطلب مزود دفع مرخصاً والموافقات القانونية اللازمة.",
+copyright:"Stream Wallet © 2026",
+independent:"واجهة مستقلة للتعريف بالخدمات الرقمية وإدارة المحفظة.",
+relationship:"لا توجد شراكة أو علاقة اعتماد رسمية معلنة مع Meta أو أي بنك."
+},
+
+en: {
+demo:"Demo Interface",
+welcome:"Welcome to Stream Wallet",
+intro:"A digital demo platform for exploring wallet and electronic payment services.",
+balanceLabel:"Available demo balance",
+currencyName:"Egyptian Pound",
+demoBalance:"Demo data — No real funds available",
+services:"Digital Services",
+transfer:"Money Transfer",
+transferDesc:"Transfer service preview",
+payments:"Payments",
+paymentsDesc:"Electronic payment services",
+recharge:"Mobile Recharge",
+rechargeDesc:"Demo recharge services",
+reports:"Reports",
+reportsDesc:"Transaction overview",
+recent:"Recent Activity",
+noTransactions:"No financial transactions are currently recorded. Transactions may appear after integration with a licensed payment provider.",
+walletServices:"Wallet Services",
+account:"Account Management",
+future:"Future service",
+support:"Technical Support",
+help:"Help Center",
+security:"Security & Privacy",
+protection:"Protection information",
+important:"Important Notice:",
+disclaimer:"This is a demo interface only. It does not process real money transfers or payments and does not represent a bank, financial institution, or licensed payment provider. Do not enter card or bank details. Real financial services require a licensed provider and all necessary legal approvals.",
+copyright:"Stream Wallet © 2026",
+independent:"Independent interface for digital services and wallet management.",
+relationship:"No official partnership or endorsement with Meta or any bank is claimed."
+},
+
+fr: {
+demo:"Interface de démonstration",
+welcome:"Bienvenue sur Stream Wallet",
+intro:"Une plateforme de démonstration pour découvrir les services de portefeuille et de paiement électronique.",
+balanceLabel:"Solde de démonstration",
+currencyName:"Livre égyptienne",
+demoBalance:"Données fictives — Aucun fonds réel",
+services:"Services numériques",
+transfer:"Transfert d'argent",
+transferDesc:"Aperçu du service de transfert",
+payments:"Paiements",
+paymentsDesc:"Services de paiement électronique",
+recharge:"Recharge mobile",
+rechargeDesc:"Services de recharge de démonstration",
+reports:"Rapports",
+reportsDesc:"Suivi des opérations",
+recent:"Activité récente",
+noTransactions:"Aucune opération financière enregistrée. Les opérations pourront apparaître après l'intégration d'un prestataire de paiement agréé.",
+walletServices:"Services du portefeuille",
+account:"Gestion du compte",
+future:"Service futur",
+support:"Assistance technique",
+help:"Centre d'aide",
+security:"Sécurité et confidentialité",
+protection:"Informations de protection",
+important:"Avis important :",
+disclaimer:"Cette interface est uniquement une démonstration. Elle n'effectue aucun transfert ni paiement réel et ne représente aucune banque ou institution financière. N'entrez aucune donnée bancaire. Les services réels nécessitent un prestataire agréé et les autorisations légales requises.",
+copyright:"Stream Wallet © 2026",
+independent:"Interface indépendante de présentation des services numériques.",
+relationship:"Aucun partenariat officiel avec Meta ou une banque n'est revendiqué."
+},
+
+es: {
+demo:"Interfaz de demostración",
+welcome:"Bienvenido a Stream Wallet",
+intro:"Plataforma de demostración para explorar servicios de cartera y pagos electrónicos.",
+balanceLabel:"Saldo de demostración",
+currencyName:"Libra egipcia",
+demoBalance:"Datos de prueba — Sin fondos reales",
+services:"Servicios digitales",
+transfer:"Transferencia de dinero",
+transferDesc:"Vista previa del servicio",
+payments:"Pagos",
+paymentsDesc:"Servicios de pago electrónico",
+recharge:"Recarga móvil",
+rechargeDesc:"Servicios de recarga de prueba",
+reports:"Informes",
+reportsDesc:"Seguimiento de operaciones",
+recent:"Actividad reciente",
+noTransactions:"No hay transacciones registradas. Podrán aparecer después de integrar un proveedor de pagos autorizado.",
+walletServices:"Servicios de la cartera",
+account:"Gestión de cuenta",
+future:"Servicio futuro",
+support:"Soporte técnico",
+help:"Centro de ayuda",
+security:"Seguridad y privacidad",
+protection:"Información de protección",
+important:"Aviso importante:",
+disclaimer:"Esta es solo una interfaz de demostración. No realiza transferencias ni pagos reales y no representa a ningún banco o institución financiera. No introduzca datos bancarios. Los servicios reales requieren un proveedor autorizado y las aprobaciones legales necesarias.",
+copyright:"Stream Wallet © 2026",
+independent:"Interfaz independiente para servicios digitales.",
+relationship:"No se afirma ninguna asociación oficial con Meta ni con ningún banco."
+},
+
+de: {
+demo:"Demo-Oberfläche",
+welcome:"Willkommen bei Stream Wallet",
+intro:"Eine Demo-Plattform zur Erkundung von Wallet- und elektronischen Zahlungsdiensten.",
+balanceLabel:"Demo-Guthaben",
+currencyName:"Ägyptisches Pfund",
+demoBalance:"Testdaten — Kein echtes Guthaben",
+services:"Digitale Dienste",
+transfer:"Geldüberweisung",
+transferDesc:"Vorschau des Überweisungsdienstes",
+payments:"Zahlungen",
+paymentsDesc:"Elektronische Zahlungsdienste",
+recharge:"Guthaben aufladen",
+rechargeDesc:"Demo-Aufladedienste",
+reports:"Berichte",
+reportsDesc:"Transaktionsübersicht",
+recent:"Letzte Aktivitäten",
+noTransactions:"Derzeit sind keine Finanztransaktionen gespeichert. Vorgänge können nach der Integration eines lizenzierten Zahlungsanbieters angezeigt werden.",
+walletServices:"Wallet-Dienste",
+account:"Kontoverwaltung",
+future:"Zukünftiger Dienst",
+support:"Technischer Support",
+help:"Hilfezentrum",
+security:"Sicherheit und Datenschutz",
+protection:"Sicherheitsinformationen",
+important:"Wichtiger Hinweis:",
+disclaimer:"Dies ist nur eine Demo-Oberfläche. Sie führt keine echten Zahlungen aus und vertritt keine Bank oder Finanzinstitution. Geben Sie keine Bankdaten ein. Echte Finanzdienste erfordern einen lizenzierten Anbieter und die erforderlichen Genehmigungen.",
+copyright:"Stream Wallet © 2026",
+independent:"Unabhängige Oberfläche für digitale Dienste.",
+relationship:"Es wird keine offizielle Partnerschaft mit Meta oder einer Bank behauptet."
+},
+
+tr: {
+demo:"Demo arayüzü",
+welcome:"Stream Wallet'e hoş geldiniz",
+intro:"Cüzdan ve elektronik ödeme hizmetlerini keşfetmek için demo platformu.",
+balanceLabel:"Demo bakiyesi",
+currencyName:"Mısır Lirası",
+demoBalance:"Demo verileri — Gerçek bakiye yok",
+services:"Dijital Hizmetler",
+transfer:"Para transferi",
+transferDesc:"Transfer hizmeti önizlemesi",
+payments:"Ödemeler",
+paymentsDesc:"Elektronik ödeme hizmetleri",
+recharge:"Bakiye yükleme",
+rechargeDesc:"Demo yükleme hizmetleri",
+reports:"Raporlar",
+reportsDesc:"İşlem takibi",
+recent:"Son İşlemler",
+noTransactions:"Şu anda kayıtlı finansal işlem yok. Lisanslı ödeme sağlayıcısı entegrasyonundan sonra işlemler burada görüntülenebilir.",
+walletServices:"Cüzdan Hizmetleri",
+account:"Hesap yönetimi",
+future:"Gelecek hizmet",
+support:"Teknik destek",
+help:"Yardım merkezi",
+security:"Güvenlik ve gizlilik",
+protection:"Koruma bilgileri",
+important:"Önemli uyarı:",
+disclaimer:"Bu yalnızca bir demo arayüzüdür. Gerçek para transferi veya ödeme yapmaz ve herhangi bir bankayı temsil etmez. Banka bilgilerinizi girmeyin. Gerçek finansal hizmetler lisanslı sağlayıcı ve gerekli yasal izinleri gerektirir.",
+copyright:"Stream Wallet © 2026",
+independent:"Dijital hizmetler için bağımsız arayüz.",
+relationship:"Meta veya herhangi bir banka ile resmi ortaklık iddiası yoktur."
+},
+
+it: {
+demo:"Interfaccia demo",
+welcome:"Benvenuto su Stream Wallet",
+intro:"Piattaforma dimostrativa per esplorare servizi di portafoglio e pagamenti elettronici.",
+balanceLabel:"Saldo demo",
+currencyName:"Sterlina egiziana",
+demoBalance:"Dati demo — Nessun fondo reale",
+services:"Servizi digitali",
+transfer:"Trasferimento di denaro",
+transferDesc:"Anteprima del servizio",
+payments:"Pagamenti",
+paymentsDesc:"Servizi di pagamento elettronico",
+recharge:"Ricarica mobile",
+rechargeDesc:"Servizi di ricarica demo",
+reports:"Rapporti",
+reportsDesc:"Monitoraggio delle operazioni",
+recent:"Attività recenti",
+noTransactions:"Nessuna transazione registrata. Le operazioni potranno apparire dopo l'integrazione con un fornitore di pagamento autorizzato.",
+walletServices:"Servizi del portafoglio",
+account:"Gestione account",
+future:"Servizio futuro",
+support:"Supporto tecnico",
+help:"Centro assistenza",
+security:"Sicurezza e privacy",
+protection:"Informazioni sulla protezione",
+important:"Avviso importante:",
+disclaimer:"Questa è solo un'interfaccia demo. Non esegue pagamenti reali e non rappresenta una banca o un istituto finanziario. Non inserire dati bancari. I servizi reali richiedono un fornitore autorizzato e le approvazioni legali necessarie.",
+copyright:"Stream Wallet © 2026",
+independent:"Interfaccia indipendente per servizi digitali.",
+relationship:"Non viene dichiarata alcuna partnership ufficiale con Meta o una banca."
+},
+
+ru: {
+demo:"Демонстрационный интерфейс",
+welcome:"Добро пожаловать в Stream Wallet",
+intro:"Демонстрационная платформа для знакомства с услугами кошелька и электронных платежей.",
+balanceLabel:"Демонстрационный баланс",
+currencyName:"Египетский фунт",
+demoBalance:"Тестовые данные — Реальных средств нет",
+services:"Цифровые услуги",
+transfer:"Перевод денег",
+transferDesc:"Предварительный просмотр перевода",
+payments:"Платежи",
+paymentsDesc:"Электронные платежные услуги",
+recharge:"Пополнение счета",
+rechargeDesc:"Демонстрационное пополнение",
+reports:"Отчеты",
+reportsDesc:"Обзор операций",
+recent:"Последние операции",
+noTransactions:"Финансовые операции пока не зарегистрированы. Они могут отображаться после подключения лицензированного платежного провайдера.",
+walletServices:"Услуги кошелька",
+account:"Управление аккаунтом",
+future:"Будущая услуга",
+support:"Техническая поддержка",
+help:"Центр помощи",
+security:"Безопасность и конфиденциальность",
+protection:"Информация о защите",
+important:"Важное уведомление:",
+disclaimer:"Это только демонстрационный интерфейс. Он не выполняет реальные переводы или платежи и не представляет банк или финансовую организацию. Не вводите банковские данные. Для реальных услуг необходим лицензированный провайдер и соответствующие разрешения.",
+copyright:"Stream Wallet © 2026",
+independent:"Независимый интерфейс цифровых услуг.",
+relationship:"Официальное партнерство с Meta или банком не заявляется."
+},
+
+zh: {
+demo:"演示界面",
+welcome:"欢迎使用 Stream Wallet",
+intro:"用于了解电子钱包和电子支付服务的演示平台。",
+balanceLabel:"演示余额",
+currencyName:"埃及镑",
+demoBalance:"演示数据 — 没有真实资金",
+services:"数字服务",
+transfer:"资金转账",
+transferDesc:"转账服务预览",
+payments:"支付",
+paymentsDesc:"电子支付服务",
+recharge:"手机充值",
+rechargeDesc:"演示充值服务",
+reports:"报告",
+reportsDesc:"交易概览",
+recent:"最近活动",
+noTransactions:"目前没有财务交易记录。连接持牌支付服务商后，才可能显示真实交易。",
+walletServices:"钱包服务",
+account:"账户管理",
+future:"未来服务",
+support:"技术支持",
+help:"帮助中心",
+security:"安全与隐私",
+protection:"安全保护信息",
+important:"重要提示：",
+disclaimer:"这只是演示界面，不处理真实转账或付款，也不代表任何银行或金融机构。请勿输入银行卡或银行账户信息。真实金融服务需要持牌支付服务商及必要的法律批准。",
+copyright:"Stream Wallet © 2026",
+independent:"独立的数字服务展示界面。",
+relationship:"本平台不宣称与 Meta 或任何银行存在官方合作关系。"
+},
+
+ja: {
+demo:"デモ画面",
+welcome:"Stream Walletへようこそ",
+intro:"ウォレットおよび電子決済サービスを紹介するデモプラットフォームです。",
+balanceLabel:"デモ残高",
+currencyName:"エジプトポンド",
+demoBalance:"デモデータ — 実際の資金はありません",
+services:"デジタルサービス",
+transfer:"送金",
+transferDesc:"送金サービスのプレビュー",
+payments:"支払い",
+paymentsDesc:"電子決済サービス",
+recharge:"チャージ",
+rechargeDesc:"デモチャージサービス",
+reports:"レポート",
+reportsDesc:"取引の概要",
+recent:"最近のアクティビティ",
+noTransactions:"現在、金融取引の記録はありません。認可された決済事業者との連携後に取引が表示されます。",
+walletServices:"ウォレットサービス",
+account:"アカウント管理",
+future:"今後提供予定",
+support:"テクニカルサポート",
+help:"ヘルプセンター",
+security:"セキュリティとプライバシー",
+protection:"保護情報",
+important:"重要なお知らせ：",
+disclaimer:"これはデモ画面です。実際の送金や支払いは行わず、銀行や金融機関を代表するものではありません。銀行情報を入力しないでください。実際の金融サービスには認可された事業者と法的承認が必要です。",
+copyright:"Stream Wallet © 2026",
+independent:"独立したデジタルサービス紹介画面。",
+relationship:"Metaまたは銀行との公式提携を主張するものではありません。"
+},
+
+hi: {
+demo:"डेमो इंटरफ़ेस",
+welcome:"Stream Wallet में आपका स्वागत है",
+intro:"वॉलेट और इलेक्ट्रॉनिक भुगतान सेवाओं को देखने के लिए डेमो प्लेटफ़ॉर्म।",
+balanceLabel:"डेमो बैलेंस",
+currencyName:"मिस्र का पाउंड",
+demoBalance:"डेमो डेटा — कोई वास्तविक धनराशि नहीं",
+services:"डिजिटल सेवाएँ",
+transfer:"पैसे भेजें",
+transferDesc:"ट्रांसफर सेवा का पूर्वावलोकन",
+payments:"भुगतान",
+paymentsDesc:"इलेक्ट्रॉनिक भुगतान सेवाएँ",
+recharge:"मोबाइल रिचार्ज",
+rechargeDesc:"डेमो रिचार्ज सेवाएँ",
+reports:"रिपोर्ट",
+reportsDesc:"लेनदेन का विवरण",
+recent:"हाल की गतिविधि",
+noTransactions:"अभी कोई वित्तीय लेनदेन दर्ज नहीं है। लाइसेंस प्राप्त भुगतान प्रदाता से जुड़ने के बाद लेनदेन दिखाए जा सकते हैं।",
+walletServices:"वॉलेट सेवाएँ",
+account:"खाता प्रबंधन",
+future:"भविष्य की सेवा",
+support:"तकनीकी सहायता",
+help:"सहायता केंद्र",
+security:"सुरक्षा और गोपनीयता",
+protection:"सुरक्षा जानकारी",
+important:"महत्वपूर्ण सूचना:",
+disclaimer:"यह केवल एक डेमो इंटरफ़ेस है। यह वास्तविक धन हस्तांतरण या भुगतान नहीं करता और किसी बैंक का प्रतिनिधित्व नहीं करता। बैंक विवरण दर्ज न करें। वास्तविक वित्तीय सेवाओं के लिए लाइसेंस प्राप्त प्रदाता और आवश्यक कानूनी अनुमतियाँ चाहिए।",
+copyright:"Stream Wallet © 2026",
+independent:"डिजिटल सेवाओं के लिए स्वतंत्र इंटरफ़ेस।",
+relationship:"Meta या किसी बैंक के साथ आधिकारिक साझेदारी का दावा नहीं किया जाता।"
+},
+
+pt: {
+demo:"Interface de demonstração",
+welcome:"Bem-vindo ao Stream Wallet",
+intro:"Plataforma de demonstração para explorar serviços de carteira e pagamentos eletrônicos.",
+balanceLabel:"Saldo de demonstração",
+currencyName:"Libra egípcia",
+demoBalance:"Dados de demonstração — Sem fundos reais",
+services:"Serviços digitais",
+transfer:"Transferência de dinheiro",
+transferDesc:"Prévia do serviço de transferência",
+payments:"Pagamentos",
+paymentsDesc:"Serviços de pagamento eletrônico",
+recharge:"Recarga de celular",
+rechargeDesc:"Serviços de recarga de demonstração",
+reports:"Relatórios",
+reportsDesc:"Visão geral das operações",
+recent:"Atividade recente",
+noTransactions:"Nenhuma transação financeira está registrada. As operações poderão aparecer após a integração com um provedor de pagamentos licenciado.",
+walletServices:"Serviços da carteira",
+account:"Gerenciamento da conta",
+future:"Serviço futuro",
+support:"Suporte técnico",
+help:"Central de ajuda",
+security:"Segurança e privacidade",
+protection:"Informações de proteção",
+important:"Aviso importante:",
+disclaimer:"Esta é apenas uma interface de demonstração. Não realiza transferências ou pagamentos reais e não representa nenhum banco ou instituição financeira. Não insira dados bancários. Serviços financeiros reais exigem um provedor licenciado e as aprovações legais necessárias.",
+copyright:"Stream Wallet © 2026",
+independent:"Interface independente para serviços digitais.",
+relationship:"Nenhuma parceria oficial com a Meta ou qualquer banco é reivindicada."
+}
+};
+
+const languageSelect = document.getElementById("language");
+
+function changeLanguage(lang) {
+  const selected = translations[lang] ? lang : "ar";
+  const words = translations[selected];
+
+  document.documentElement.lang = selected;
+  document.documentElement.dir = selected === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-t]").forEach(element => {
+    const key = element.getAttribute("data-t");
+    if (words[key] !== undefined) {
+      element.textContent = words[key];
+    }
+  });
+
+  languageSelect.value = selected;
+
+  try {
+    localStorage.setItem("streamWalletLanguage", selected);
+  } catch (error) {
+    // الموقع يستمر في العمل حتى إذا كان التخزين غير متاح
+  }
+}
+
+languageSelect.addEventListener("change", function() {
+  changeLanguage(this.value);
+});
+
+let savedLanguage = "ar";
+
+try {
+  savedLanguage = localStorage.getItem("streamWalletLanguage") || "ar";
+} catch (error) {
+  savedLanguage = "ar";
+}
+
+changeLanguage(savedLanguage);
+</script>
+
+</body>
+</html>
