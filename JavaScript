@@ -1,0 +1,78 @@
+// server.js - Node.js
+const PAYMOB_API_KEY = "YOUR_API_KEY"; // من لوحة Paymob
+
+async function createPaymobPayment(amount, customerData) {
+  // الخطوة 1: خد Authentication Token
+  const auth = await fetch("https://accept.paymob.com/api/auth/tokens", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ api_key: PAYMOB_API_KEY })
+  }).then(r => r.json());
+
+  // الخطوة 2: اعمل Order
+  const order = await fetch("https://accept.paymob.com/api/ecommerce/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      auth_token: auth.token,
+      delivery_needed: false,
+      amount_cents: amount * 100, // 100 جنيه = 10000 قرش
+      currency: "EGP",
+      items: [{ name: "Stream Wallet Charge", amount_cents: amount*100, quantity: 1 }]
+    })
+  }).then(r => r.json());
+
+  // الخطوة 3: خد Payment Key - ده اللي هتبعته للـ Frontend
+  const paymentKey = await fetch("https://accept.paymob.com/api/acceptance/payment_keys", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      auth_token: auth.token,
+      amount_cents: amount * 100,
+      expiration: 3600,
+      order_id: order.id,
+      billing_data: {
+        first_name: customerData.name,
+        last_name: "StreamUser",
+        email: customerData.email,
+        phone_number: customerData.phone,
+        apartment: "NA", floor: "NA", street: "NA",
+        building: "NA", city: "Minya", country: "EG"
+      },
+      currency: "EGP",
+      integration_id: 123456 // ID المحفظة / بطاقة / فوري من Paymob
+    })
+  }).then(r => r.json());
+
+  return paymentKey.token; // ابعته للـ Frontend فقط
+}// wallet.js - في موقعك
+async function payWithStreamWallet(amount) {
+  // 1. اطلب Payment Token من سيرفرك انت (مش من Paymob مباشرة)
+  const res = await fetch("https://your-backend.com/api/create-payment", {
+    method: "POST",
+    body: JSON.stringify({ amount: amount, phone: "01220882571" })
+  });
+  const { paymentToken } = await res.json();
+
+  // 2. افتح Iframe الدفع المشفر من Paymob - انت كده لا تلمس البطاقة
+  const iframeURL = `https://accept.paymob.com/api/acceptance/iframes/XXXX?payment_token=${paymentToken}`;
+  
+  document.getElementById("pay-iframe").src = iframeURL;
+  document.getElementById("pay-modal").style.display = "block";
+
+  // 3. اسمع نتيجة العملية فقط (رقم العملية والمبلغ) - زي ما انت كاتب
+  window.addEventListener("message", (e) => {
+    if (e.data.success) {
+      console.log("رقم العملية:", e.data.transactionId);
+      console.log("المبلغ:", amount);
+      // هنا تفعل الاشتراك (YouTube Premium / 【entity-BeIN¦canonical_name=BeIN】 / Ads)
+    }
+  });
+}
+
+// ربطه بزرار "دفع عبر المحفظة" اللي عندك
+document.querySelectorAll("button").forEach(btn => {
+  if(btn.textContent.includes("دفع عبر المحفظة")) {
+    btn.addEventListener("click", () => payWithStreamWallet(150));
+  }
+});
