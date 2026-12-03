@@ -1,0 +1,44 @@
+<!-- Additive section; insert inside the existing wallet page without replacing its UI. -->
+<section id="stream-payment-methods" dir="rtl" lang="ar" aria-labelledby="stream-payment-title">
+<style>
+#stream-payment-methods{font-family:inherit;color:inherit;margin:18px 0}
+#stream-payment-methods .sp-card{background:#111827;border:1px solid #263146;border-radius:16px;padding:18px}
+#stream-payment-methods h2{font-size:18px;margin:0 0 8px}
+#stream-payment-methods .sp-intro,#stream-payment-methods .sp-state{color:#aab6ca;font-size:13px;line-height:1.8}
+#stream-payment-methods .sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}
+#stream-payment-methods .sp-method{background:#19243a;border:1px solid #34415a;border-radius:12px;padding:13px;text-align:right;color:#f5f6fa}
+#stream-payment-methods .sp-method strong{display:block;margin-bottom:5px}
+#stream-payment-methods .sp-method small{color:#f0a7b3}
+#stream-payment-methods .sp-foot{font-size:11px;color:#9aa5b8;line-height:1.8;margin-top:14px}
+</style>
+<div class="sp-card">
+<h2 id="stream-payment-title">وسائل الدفع المتاحة للربط</h2>
+<p class="sp-intro">سيتم عرض وسائل الدفع المعتمدة بعد إتمام تفعيل حساب التاجر لدى كل مزود.</p>
+<p class="sp-state" id="sp-status" role="status" aria-live="polite">جارٍ التحقق من حالة بوابات الدفع…</p>
+<div class="sp-grid" id="sp-method-list">
+<div class="sp-method"><strong>Paymob</strong><small>بانتظار اعتماد التاجر</small></div>
+<div class="sp-method"><strong>MyFatoorah</strong><small>بانتظار اعتماد التاجر</small></div>
+<div class="sp-method"><strong>Fawry Pay</strong><small>بانتظار اعتماد التاجر</small></div>
+<div class="sp-method"><strong>CIB PayNow</strong><small>بانتظار اعتماد التاجر</small></div>
+<div class="sp-method"><strong>XPay</strong><small>بانتظار اعتماد التاجر</small></div>
+</div>
+<p class="sp-foot">لا تدخل بيانات البطاقة داخل المحفظة. لا يُضاف رصيد إلا بعد التحقق من إشعار دفع موثّق ومنع تكرار المعاملة.</p>
+</div>
+<script>
+(function(){
+ const statusEl=document.getElementById("sp-status"),listEl=document.getElementById("sp-method-list");
+ fetch("/api/payment/methods",{headers:{Accept:"application/json"},cache:"no-store"})
+ .then(r=>{if(!r.ok)throw new Error("not-ready");return r.json()})
+ .then(data=>{
+  listEl.replaceChildren();
+  (Array.isArray(data.providers)?data.providers:[]).forEach(p=>{
+   const card=document.createElement("div");card.className="sp-method";
+   const title=document.createElement("strong");title.textContent=p.name;
+   const state=document.createElement("small");state.textContent=p.enabled?"مفعّل لدى المزود":"بانتظار اعتماد التاجر";
+   card.append(title,state);listEl.append(card);
+  });
+  statusEl.textContent=data.enabledCount>0?"توجد بوابات مفعّلة لدى المزود.":"جميع البوابات ما زالت غير مفعّلة.";
+ }).catch(()=>{statusEl.textContent="تعذر التحقق من الخادم. تظل جميع وسائل الدفع غير مفعّلة حفاظًا على الأمان."});
+})();
+</script>
+</section>
