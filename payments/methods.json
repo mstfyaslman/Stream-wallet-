@@ -1,0 +1,48 @@
+{
+  "currency": "EGP",
+  "mode": "fail-closed",
+  "providers": [
+    {
+      "id": "paymob",
+      "name": "Paymob",
+      "methods": [
+        "Visa / Mastercard",
+        "Mobile wallets subject to activation",
+        "Kiosk and other enabled methods"
+      ],
+      "status": "pending_merchant_approval"
+    },
+    {
+      "id": "myfatoorah",
+      "name": "MyFatoorah",
+      "methods": [
+        "Cards and enabled local methods"
+      ],
+      "status": "pending_merchant_approval"
+    },
+    {
+      "id": "fawry",
+      "name": "Fawry Pay",
+      "methods": [
+        "Fawry reference-code payment"
+      ],
+      "status": "pending_merchant_approval"
+    },
+    {
+      "id": "cib_paynow",
+      "name": "CIB PayNow",
+      "methods": [
+        "Bank cards via hosted checkout"
+      ],
+      "status": "pending_merchant_approval"
+    },
+    {
+      "id": "xpay",
+      "name": "XPay",
+      "methods": [
+        "Provider-enabled payment methods"
+      ],
+      "status": "pending_merchant_approval"
+    }
+  ]
+}
