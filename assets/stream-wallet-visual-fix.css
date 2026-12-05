@@ -1,0 +1,111 @@
+/* Stream Wallet: additive, scoped visual refinements.
+   Existing wallet logic, navigation, language selector and payment flows are untouched. */
+
+:root {
+  --sw-bg: #080b12;
+  --sw-panel: #111827;
+  --sw-panel-2: #19243a;
+  --sw-red: #a51d35;
+  --sw-red-strong: #d52d4b;
+  --sw-text: #f5f6fa;
+  --sw-muted: #9aa5b8;
+  --sw-border: #263146;
+}
+
+/* Compact advertising strip only when an actual ad strip is present.
+   These exact hooks avoid shrinking the wallet header or service buttons. */
+.ad-banner,
+.advertising-banner,
+.ad-strip,
+.ad-toolbar,
+[data-ad-banner] {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 6px 10px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: var(--sw-panel);
+  color: var(--sw-text);
+  border: 1px solid var(--sw-border);
+}
+.ad-banner img,
+.advertising-banner img,
+.ad-strip img,
+.ad-toolbar img,
+[data-ad-banner] img {
+  max-height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+.ad-banner button,
+.advertising-banner button,
+.ad-strip button,
+.ad-toolbar button,
+[data-ad-banner] button,
+.ad-banner a[role="button"],
+.advertising-banner a[role="button"],
+.ad-strip a[role="button"],
+.ad-toolbar a[role="button"],
+[data-ad-banner] a[role="button"] {
+  min-height: 30px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* Wallet palette for actual dialog/window surfaces; no global button or input overrides. */
+.modal,
+.dialog,
+.popup,
+.sheet,
+[role="dialog"] {
+  box-sizing: border-box;
+  background: var(--sw-panel) !important;
+  color: var(--sw-text) !important;
+  border: 1px solid var(--sw-border) !important;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .38);
+  color-scheme: dark;
+}
+.modal :is(h1,h2,h3,p,label),
+.dialog :is(h1,h2,h3,p,label),
+.popup :is(h1,h2,h3,p,label),
+.sheet :is(h1,h2,h3,p,label),
+[role="dialog"] :is(h1,h2,h3,p,label) {
+  color: inherit;
+}
+.modal :is(input,select,textarea),
+.dialog :is(input,select,textarea),
+.popup :is(input,select,textarea),
+.sheet :is(input,select,textarea),
+[role="dialog"] :is(input,select,textarea) {
+  background-color: var(--sw-panel-2);
+  color: var(--sw-text);
+  border-color: var(--sw-border);
+}
+
+/* Compact the existing payment-method panel without changing its provider/status logic. */
+#stream-payment-methods { color: var(--sw-text); }
+#stream-payment-methods .sp-card {
+  background: var(--sw-panel);
+  border-color: var(--sw-border);
+  padding: 14px;
+}
+#stream-payment-methods .sp-grid {
+  gap: 8px;
+  margin-top: 10px;
+}
+#stream-payment-methods .sp-method {
+  background: var(--sw-panel-2);
+  border-color: #34415a;
+  padding: 10px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#stream-payment-methods .sp-method strong { margin-bottom: 3px; }
+#stream-payment-methods .sp-intro,
+#stream-payment-methods .sp-state,
+#stream-payment-methods .sp-foot { color: var(--sw-muted); }
