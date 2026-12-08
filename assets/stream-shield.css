@@ -1,6 +1,9 @@
 /* Stream Shield — additive styles; does not override existing wallet flows. */
 #stream-shield{margin:24px 0;background:#111827;border:1px solid #34415a;border-radius:17px;padding:18px;color:#f5f6fa}
 #stream-shield .ss-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#stream-shield .ss-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stream-shield .ss-notify-enable{border:1px solid #52627d;background:#202d43;color:#f5f6fa;border-radius:18px;padding:7px 11px;font:inherit;font-size:11px;cursor:pointer}
+#stream-shield .ss-notify-enable:disabled{opacity:.65;cursor:default}
 #stream-shield h2{font-size:18px;margin:0 0 6px}
 #stream-shield p{font-size:12px;line-height:1.8;color:#b8c1d1;margin:0}
 #stream-shield .ss-state{border:1px solid #536078;border-radius:20px;padding:6px 10px;font-size:12px}
@@ -8,7 +11,9 @@
 #stream-shield .ss-item{background:#19243a;border:1px solid #34415a;border-radius:11px;padding:12px}
 #stream-shield .ss-item strong{display:block;font-size:12px;margin-bottom:5px}
 #stream-shield .ss-item span{font-size:11px;line-height:1.6;color:#b8c1d1}
-#stream-shield .ss-alert{display:none;margin-top:12px;padding:10px 12px;border:1px solid #a51d35;background:#321722;color:#ffe0e6;border-radius:10px;font-size:12px;line-height:1.7}
-#stream-shield .ss-alert[ data-visible="true" ]{display:block}
+#stream-shield .ss-alert{position:fixed;z-index:99999;right:14px;bottom:14px;display:none;max-width:min(390px,calc(100vw - 28px));padding:11px 14px;border:1px solid #52627d;background:#172238;color:#f5f6fa;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:12px;line-height:1.7}
+#stream-shield .ss-alert[data-visible="true"]{display:block}
+#stream-shield .ss-alert[data-kind="offline"]{border-color:#a51d35;background:#321722;color:#ffe0e6}
+#stream-shield .ss-alert[data-kind="online"]{border-color:#287a58;background:#142d27;color:#e0fff0}
 #stream-shield .ss-foot{margin-top:12px;color:#9aa5b8;font-size:11px;line-height:1.8}
 @media(max-width:650px){#stream-shield .ss-grid{grid-template-columns:1fr}}
