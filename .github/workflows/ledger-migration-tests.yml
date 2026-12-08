@@ -1,0 +1,28 @@
+name: Stream Wallet ledger migration tests
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "migrations/**"
+      - "tests/**"
+      - ".github/workflows/ledger-migration-tests.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "migrations/**"
+      - "tests/**"
+      - ".github/workflows/ledger-migration-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite-ledger-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SQLite migration tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
