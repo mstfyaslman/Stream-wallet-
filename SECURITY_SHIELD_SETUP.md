@@ -2,12 +2,18 @@
 
 ## Added in this change
 - A non-blocking Stream Shield panel starts automatically when the page loads.
-- Browser online/offline events trigger a visible warning. The warning explicitly tells users not to repeat a pending payment/recharge until its result is checked.
+- Browser online/offline events and same-origin reachability checks detect when the device reports connectivity but the wallet site cannot be reached.
+- Automatic retry uses bounded exponential backoff (up to 30 seconds), with faster checks after reconnect, supported network-type changes, or returning to the page.
+- Where supported by the browser, the panel displays the current network type/effective connection (Wi-Fi, cellular, 4G, etc.).
+- The warning tells users not to retry pending financial actions until the transaction result is checked.
 - HTTPS status is displayed.
-- Cloudflare Pages response headers add baseline browser security headers and a restrictive Content Security Policy compatible with the current inline page script/style.
+- Cloudflare Pages response headers add baseline browser security headers.
+
+## Network handoff limitation
+The browser can observe connectivity and retry requests over whichever connection the operating system currently provides. Android/iOS and the device/network settings control Wi-Fi-to-mobile-data handoff. A web page cannot force that switch, keep a carrier signal alive, or guarantee uninterrupted internet access. Browser support for reporting the exact network type varies.
 
 ## Important limitations of the current repository
-This repository is currently a static demo page. It contains no authenticated wallet API, payment backend, server-side login telemetry, file upload pipeline, malware scanner, transaction ledger, webhook processor, or security event store. Therefore this front-end cannot truthfully detect:
+This repository is a static demo page. It contains no authenticated wallet API, payment backend, server-side login telemetry, file upload pipeline, malware scanner, transaction ledger, webhook processor, or security event store. Therefore this front-end cannot truthfully detect:
 - attempted account takeovers or credential stuffing;
 - customer/owner data exfiltration or database access;
 - malicious files or malware;
