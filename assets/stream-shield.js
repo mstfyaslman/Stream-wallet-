@@ -41,11 +41,33 @@
   const notifyButton = root.querySelector("#ss-notify-enable");
   let toastTimer = null;
 
-  function phoneNotification(title, message) {
+  let swRegistrationPromise = Promise.resolve(null);
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    swRegistrationPromise = navigator.serviceWorker.register("/sw.js", { scope: "/" })
+      .then((registration) => {
+        registration.update().catch(() => {});
+        return registration;
+      })
+      .catch(() => null);
+  }
+
+  async function phoneNotification(title, message) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     try {
-      new Notification(title, { body: message, tag: "stream-wallet-network", icon: "/favicon.ico", renotify: false });
-    } catch (_) { /* Browser may block notifications in this context. */ }
+      const registration = await swRegistrationPromise;
+      if (registration && "showNotification" in registration) {
+        await registration.showNotification(title, {
+          body: message,
+          icon: "/assets/stream-wallet-icon.svg",
+          badge: "/assets/stream-wallet-icon.svg",
+          tag: "stream-wallet-network",
+          renotify: false,
+          data: { url: "/" }
+        });
+      } else if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        new Notification(title, { body: message, tag: "stream-wallet-network", renotify: false });
+      }
+    } catch (_) { /* OS or browser may suppress notifications. */ }
   }
   function setAlert(message, kind = "info", sendPhone = false) {
     alertBox.textContent = message;
@@ -70,8 +92,11 @@
         if (permission === "granted") {
           notifyButton.textContent = "إشعارات الهاتف مفعّلة";
           notifyButton.disabled = true;
-          setAlert("تم تفعيل إشعارات الهاتف. ستصلك تنبيهات الاتصال أثناء عمل المحفظة.", "info");
-          phoneNotification("Stream Wallet", "تم تفعيل إشعارات الاتصال.");
+          const registration = await swRegistrationPromise;
+          setAlert(registration
+            ? "تم تفعيل الإذن وتجهيز إشعارات الهاتف. قد يتطلب التنبيه بعد إغلاق التطبيق خادم Push."
+            : "تم السماح بالإشعارات، لكن تعذر تسجيل خدمة الهاتف. تحقق من HTTPS ودعم المتصفح.", "info");
+          await phoneNotification("Stream Wallet", "تم تفعيل إشعارات الاتصال.");
         } else {
           setAlert("لم يتم السماح بإشعارات الهاتف. يمكنك تفعيلها من إعدادات الموقع في المتصفح.", "info");
         }
