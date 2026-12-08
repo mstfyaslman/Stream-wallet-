@@ -36,16 +36,20 @@
     alert.setAttribute("data-visible", "true");
   }
   function clearAlert() { alert.textContent = ""; alert.setAttribute("data-visible", "false"); }
+  let wasOffline = false;
   function update() {
     const online = navigator.onLine;
     state.textContent = online ? "الاتصال متاح من الجهاز" : "انقطاع اتصال الجهاز";
     detail.textContent = online
       ? "المتصفح يبلغ أن الجهاز متصل؛ هذا لا يثبت الوصول إلى خادم المحفظة."
       : "لا يوجد اتصال حسب المتصفح. أوقف أي محاولة دفع أو شحن وانتظر تأكيد حالة العملية من مزود الخدمة.";
-    if (!online) setAlert("تنبيه شبكة: انقطع اتصال جهازك. لا تعاود إرسال عملية مالية معلقة؛ تحقق من حالتها أولاً لتجنب التكرار.");
-    else if (https) {
+    if (!online) {
+      wasOffline = true;
+      setAlert("تنبيه شبكة: انقطع اتصال جهازك. لا تعاود إرسال عملية مالية معلقة؛ تحقق من حالتها أولاً لتجنب التكرار.");
+    } else if (wasOffline) {
+      wasOffline = false;
       clearAlert();
-      if (https.textContent.indexOf("HTTPS") !== -1) setAlert("عاد اتصال الجهاز. إذا كانت لديك عملية معلقة، تحقق من نتيجتها قبل إعادة المحاولة.");
+      setAlert("عاد اتصال الجهاز. إذا كانت لديك عملية معلقة، تحقق من نتيجتها قبل إعادة المحاولة.");
     }
   }
   https.textContent = location.protocol === "https:"
