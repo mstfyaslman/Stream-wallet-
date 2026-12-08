@@ -1,0 +1,97 @@
+name: Stream Wallet quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stream-wallet-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-validation:
+    name: Static validation (no secrets required)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/stream-shield.js
+          node --check sw.js
+          node --check src/worker-multi-provider.js
+
+      - name: Validate JSON configuration
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('payments/methods.json','utf8'))"
+
+      - name: Validate local HTML asset references
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          import sys
+
+          root = Path('.').resolve()
+          html_file = root / 'index.html'
+          if not html_file.is_file():
+              raise SystemExit('FAIL: index.html is missing')
+
+          class LocalAssetChecker(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.errors = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  for key in ('src', 'href'):
+                      value = attrs.get(key)
+                      if not value:
+                          continue
+                      value = value.strip()
+                      if value.startswith(('#', 'data:', 'mailto:', 'tel:', 'javascript:')):
+                          continue
+                      parsed = urlsplit(value)
+                      if parsed.scheme or parsed.netloc:
+                          continue
+                      path = parsed.path
+                      if not path:
+                          continue
+                      target = (root / path.lstrip('/')).resolve()
+                      if root not in target.parents and target != root:
+                          self.errors.append(f'Path escapes repository: {value}')
+                      elif not target.exists():
+                          self.errors.append(f'Missing local asset: {value}')
+
+          checker = LocalAssetChecker()
+          checker.feed(html_file.read_text(encoding='utf-8'))
+          if checker.errors:
+              print('\n'.join(checker.errors))
+              sys.exit(1)
+          print('PASS: local src/href references in index.html exist')
+          PY
+
+      - name: Confirm payment endpoints remain fail-closed
+        run: |
+          node --input-type=module -e "
+          import fs from 'node:fs';
+          const source = fs.readFileSync('src/worker-multi-provider.js','utf8');
+          if (!source.includes('provider_adapter_not_ready')) throw new Error('Checkout must remain disabled until a real adapter is implemented');
+          if (!source.includes('webhook_adapter_not_ready')) throw new Error('Webhook must remain disabled until signature verification is implemented');
+          console.log('PASS: payment scaffold remains fail-closed');
+          "
