@@ -13,7 +13,7 @@
     <div class="ss-head">
       <div><h2 id="stream-shield-title">🛡️ درع ستريم للحماية</h2>
       <p>مراقبة الشبكة ومحاولة استعادة الاتصال تلقائيًا عبر Wi-Fi أو بيانات الهاتف.</p></div>
-      <div class="ss-actions"><button type="button" class="ss-notify-enable" id="ss-notify-enable">تفعيل إشعارات الهاتف</button><span class="ss-state" id="ss-network-state" role="status" aria-live="polite">جارٍ فحص الاتصال…</span></div>
+      <div class="ss-actions"><button type="button" class="ss-install-app" id="ss-install-app" hidden>تثبيت التطبيق</button><button type="button" class="ss-notify-enable" id="ss-notify-enable">تفعيل إشعارات الهاتف</button><span class="ss-state" id="ss-network-state" role="status" aria-live="polite">جارٍ فحص الاتصال…</span></div>
     </div>
     <div class="ss-grid">
       <div class="ss-item"><strong>اتصال الشبكة</strong><span id="ss-network-detail">جارٍ التحقق من اتصال الجهاز وخادم المحفظة.</span></div>
@@ -39,7 +39,38 @@
   const alertBox = root.querySelector("#ss-network-alert");
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const notifyButton = root.querySelector("#ss-notify-enable");
+  const installButton = root.querySelector("#ss-install-app");
+  let deferredInstallPrompt = null;
   let toastTimer = null;
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isStandalone) {
+    if (isAppleMobile) {
+      installButton.hidden = false;
+      installButton.addEventListener("click", () => setAlert("لتثبيت Stream Wallet على iPhone/iPad: افتح الموقع في Safari، اضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها افتح التطبيق من الأيقونة.", "info"));
+    } else {
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) {
+          setAlert("افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "info");
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installButton.hidden = true;
+      });
+    }
+  } else {
+    installButton.hidden = true;
+  }
+
 
   let swRegistrationPromise = Promise.resolve(null);
   if ("serviceWorker" in navigator && window.isSecureContext) {
