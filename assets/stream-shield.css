@@ -2,7 +2,7 @@
 #stream-shield{margin:24px 0;background:#111827;border:1px solid #34415a;border-radius:17px;padding:18px;color:#f5f6fa}
 #stream-shield .ss-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #stream-shield .ss-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#stream-shield .ss-notify-enable{border:1px solid #52627d;background:#202d43;color:#f5f6fa;border-radius:18px;padding:7px 11px;font:inherit;font-size:11px;cursor:pointer}
+#stream-shield .ss-install-app{border:1px solid #52627d;background:#202d43;color:#f5f6fa;border-radius:18px;padding:7px 11px;font:inherit;font-size:11px;cursor:pointer}\n#stream-shield .ss-notify-enable{border:1px solid #52627d;background:#202d43;color:#f5f6fa;border-radius:18px;padding:7px 11px;font:inherit;font-size:11px;cursor:pointer}
 #stream-shield .ss-notify-enable:disabled{opacity:.65;cursor:default}
 #stream-shield h2{font-size:18px;margin:0 0 6px}
 #stream-shield p{font-size:12px;line-height:1.8;color:#b8c1d1;margin:0}
