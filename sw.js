@@ -43,14 +43,14 @@ self.addEventListener("fetch", (event) => {
 
   if (SHELL_URLS.includes(url.pathname)) {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match(request)) || Response.error();
       }
-      return response;
     })());
   }
 });
