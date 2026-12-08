@@ -13,7 +13,7 @@
     <div class="ss-head">
       <div><h2 id="stream-shield-title">🛡️ درع ستريم للحماية</h2>
       <p>مراقبة الشبكة ومحاولة استعادة الاتصال تلقائيًا عبر Wi-Fi أو بيانات الهاتف.</p></div>
-      <span class="ss-state" id="ss-network-state" role="status" aria-live="polite">جارٍ فحص الاتصال…</span>
+      <div class="ss-actions"><button type="button" class="ss-notify-enable" id="ss-notify-enable">تفعيل إشعارات الهاتف</button><span class="ss-state" id="ss-network-state" role="status" aria-live="polite">جارٍ فحص الاتصال…</span></div>
     </div>
     <div class="ss-grid">
       <div class="ss-item"><strong>اتصال الشبكة</strong><span id="ss-network-detail">جارٍ التحقق من اتصال الجهاز وخادم المحفظة.</span></div>
@@ -38,14 +38,54 @@
   const retryDetail = root.querySelector("#ss-retry-detail");
   const alertBox = root.querySelector("#ss-network-alert");
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const notifyButton = root.querySelector("#ss-notify-enable");
+  let toastTimer = null;
 
-  function setAlert(message) {
+  function phoneNotification(title, message) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      new Notification(title, { body: message, tag: "stream-wallet-network", icon: "/favicon.ico", renotify: false });
+    } catch (_) { /* Browser may block notifications in this context. */ }
+  }
+  function setAlert(message, kind = "info", sendPhone = false) {
     alertBox.textContent = message;
+    alertBox.dataset.kind = kind;
     alertBox.setAttribute("data-visible", "true");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(clearAlert, 4800);
+    if (sendPhone) phoneNotification(kind === "offline" ? "Stream Wallet — انقطاع الاتصال" : "Stream Wallet — عودة الاتصال", message);
   }
   function clearAlert() {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = null;
     alertBox.textContent = "";
     alertBox.setAttribute("data-visible", "false");
+  }
+  if (!("Notification" in window)) {
+    notifyButton.hidden = true;
+  } else {
+    notifyButton.addEventListener("click", async () => {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") {
+          notifyButton.textContent = "إشعارات الهاتف مفعّلة";
+          notifyButton.disabled = true;
+          setAlert("تم تفعيل إشعارات الهاتف. ستصلك تنبيهات الاتصال أثناء عمل المحفظة.", "info");
+          phoneNotification("Stream Wallet", "تم تفعيل إشعارات الاتصال.");
+        } else {
+          setAlert("لم يتم السماح بإشعارات الهاتف. يمكنك تفعيلها من إعدادات الموقع في المتصفح.", "info");
+        }
+      } catch (_) {
+        setAlert("تعذر تفعيل إشعارات الهاتف من هذا المتصفح.", "info");
+      }
+    });
+    if (Notification.permission === "granted") {
+      notifyButton.textContent = "إشعارات الهاتف مفعّلة";
+      notifyButton.disabled = true;
+    } else if (Notification.permission === "denied") {
+      notifyButton.textContent = "الإشعارات محظورة من إعدادات المتصفح";
+      notifyButton.disabled = true;
+    }
   }
   function showNetworkType() {
     if (!connection) {
@@ -105,17 +145,20 @@
   }
 
   function markDisconnected(message) {
+    const firstNotice = !wasDisconnected;
     wasDisconnected = true;
     state.textContent = "تعذر الوصول للمحفظة";
     detail.textContent = message;
-    setAlert("تنبيه شبكة: نحاول استعادة الاتصال تلقائيًا. لا تكرر أي شحن أو دفع معلق؛ تحقق من حالة العملية أولًا لتجنب الخصم المكرر.");
+    if (firstNotice) {
+      setAlert("انقطع الاتصال بالمحفظة. نحاول استعادته تلقائيًا. لا تكرر أي شحن أو دفع معلق قبل التحقق من نتيجته.", "offline", true);
+    }
   }
 
   function markConnected() {
     state.textContent = "اتصال المحفظة متاح";
     detail.textContent = "تم الوصول إلى موقع المحفظة بنجاح عبر الاتصال الحالي.";
     if (wasDisconnected) {
-      setAlert("عاد الاتصال بالمحفظة. إذا كانت لديك عملية مالية معلقة، تحقق من نتيجتها قبل إعادة المحاولة.");
+      setAlert("عاد الاتصال بالمحفظة. تحقق من أي عملية مالية معلقة قبل إعادة المحاولة.", "online", true);
       wasDisconnected = false;
     } else if (location.protocol === "https:") {
       clearAlert();
